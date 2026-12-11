@@ -22,7 +22,8 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev,desktop]"
-python -m emissionguard.cli simulate --config configs/smoke.json  # quick local smoke run\n# Full proposed dataset: python -m emissionguard.cli simulate --config configs/simulation.json
+python -m emissionguard.cli simulate --config configs/smoke.json  # quick local smoke run
+# Full proposed dataset: python -m emissionguard.cli simulate --config configs/simulation.json
 python -m emissionguard.cli validate --input data/raw/sensors.csv
 python -m emissionguard.cli train
 python -m emissionguard.cli anomaly
