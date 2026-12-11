@@ -21,11 +21,11 @@ Python 3.10+ is recommended.
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,desktop]"
 python -m emissionguard.cli simulate --config configs/simulation.json
 python -m emissionguard.cli validate --input data/raw/sensors.csv
 python -m emissionguard.cli train
-python -m emissionguard.cli evaluate
+python -m emissionguard.cli evaluate  # prints metrics from the latest training run
 python -m emissionguard.cli benchmark
 pytest
 python desktop/app.py
