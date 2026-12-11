@@ -25,6 +25,7 @@ pip install -e ".[dev,desktop]"
 python -m emissionguard.cli simulate --config configs/simulation.json
 python -m emissionguard.cli validate --input data/raw/sensors.csv
 python -m emissionguard.cli train
+python -m emissionguard.cli anomaly
 python -m emissionguard.cli evaluate  # prints metrics from the latest training run
 python -m emissionguard.cli benchmark
 pytest
