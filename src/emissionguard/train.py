@@ -4,7 +4,7 @@ import json
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor, IsolationForest
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor\nfrom sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
@@ -40,10 +40,15 @@ def train_models(sensor_path="data/raw/sensors.csv", truth_path="data/truth/grou
     cols=[c for c in cols if c not in {"split"}]
     train=feat.split=="train"; val=feat.split=="validation"; test=feat.split=="test"
     Xtr=feat.loc[train,cols]; Xva=feat.loc[val,cols]; Xte=feat.loc[test,cols]
+    majority=make_pipeline(SimpleImputer(strategy="median"),DummyClassifier(strategy="most_frequent"))
+    majority.fit(Xtr,feat.loc[train,"fault_label"])
+    logistic=make_pipeline(SimpleImputer(strategy="median"),StandardScaler(),LogisticRegression(max_iter=500,class_weight="balanced"))
+    logistic.fit(Xtr,feat.loc[train,"fault_label"])
     clf=make_pipeline(SimpleImputer(strategy="median"),StandardScaler(),RandomForestClassifier(n_estimators=180,max_depth=12,class_weight="balanced",random_state=42,n_jobs=-1))
     clf.fit(Xtr,feat.loc[train,"fault_label"])
-    pred=clf.predict(Xte)
-    report={"classification":{"macro_f1":float(f1_score(feat.loc[test,"fault_label"],pred,average="macro")),"balanced_accuracy":float(balanced_accuracy_score(feat.loc[test,"fault_label"],pred)),"per_class":classification_report(feat.loc[test,"fault_label"],pred,output_dict=True,zero_division=0)}}
+    y_test=feat.loc[test,"fault_label"]
+    predictions={"majority":majority.predict(Xte),"logistic_regression":logistic.predict(Xte),"random_forest":clf.predict(Xte)}
+    report={"classification":{name:{"macro_f1":float(f1_score(y_test,pred,average="macro")),"balanced_accuracy":float(balanced_accuracy_score(y_test,pred)),"per_class":classification_report(y_test,pred,output_dict=True,zero_division=0)} for name,pred in predictions.items()}}
     # Forecast only features available at t; target is t+60 within each run.
     forecast_cols=[c for c in cols if "apparent_efficiency_pct" not in c and "nox_out_ppm" not in c and "nox_in_ppm" not in c]
     y=feat.future_efficiency_pct
