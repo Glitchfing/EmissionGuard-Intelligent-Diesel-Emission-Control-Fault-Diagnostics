@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "runs": 120,
+  "duration_s": 1800,
+  "sampling_hz": 1,
+  "scenarios": ["normal", "dpf_restriction", "scr_degradation", "nox_sensor_bias", "pressure_sensor_bias", "thermal_anomaly"],
+  "output_sensor": "data/raw/sensors.csv",
+  "output_truth": "data/truth/ground_truth.csv",
+  "manifest": "reports/manifest.json"
+}
